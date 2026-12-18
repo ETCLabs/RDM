@@ -118,6 +118,8 @@ bool rdm_validate_msg(const RdmBuffer* buffer)
 
   if (!buffer || buffer->data_len < RDM_MIN_BYTES || buffer->data_len > RDM_MAX_BYTES ||
       buffer->data_len < (size_t)buffer->data[RDM_OFFSET_LENGTH] + 2 ||
+      buffer->data[RDM_OFFSET_LENGTH] < RDM_MIN_BYTES - 2 ||
+      buffer->data[RDM_OFFSET_PARAM_DATA_LEN] > buffer->data[RDM_OFFSET_LENGTH] - (RDM_MIN_BYTES - 2) ||
       buffer->data[RDM_OFFSET_STARTCODE] != E120_SC_RDM || buffer->data[RDM_OFFSET_SUBSTART] != E120_SC_SUB_MESSAGE)
   {
     return false;

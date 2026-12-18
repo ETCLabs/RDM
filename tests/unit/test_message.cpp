@@ -648,6 +648,41 @@ TEST(Message, UnpackResponseWithData)
   EXPECT_EQ(resp_data_len, supported_params.resp_data_size());
 }
 
+// Recomputes the checksum of a message after a test changed it.
+static void RepackChecksum(RdmBuffer& buffer)
+{
+  rdm_pack_checksum(buffer.data, buffer.data_len - 2);
+}
+
+// A parameter data length (PDL) larger than the message has room for must not be believed:
+// unpacking would hand out data from beyond the message.
+TEST(Message, RejectsDataLengthBeyondTheMessage)
+{
+  const auto sensor_def = rdmtest::GetSensorDefinition();
+  RdmBuffer  packed_cmd = sensor_def.cmd_buf();
+  ASSERT_TRUE(rdm_validate_msg(&packed_cmd));
+
+  packed_cmd.data[RDM_OFFSET_PARAM_DATA_LEN] = 0xff;
+  RepackChecksum(packed_cmd);
+  EXPECT_FALSE(rdm_validate_msg(&packed_cmd));
+
+  RdmCommandHeader cmd_header;
+  const uint8_t*   param_data;
+  uint8_t          param_data_len;
+  EXPECT_NE(rdm_unpack_command(&packed_cmd, &cmd_header, &param_data, &param_data_len), kEtcPalErrOk);
+
+  const auto supported_params = rdmtest::GetSupportedParams();
+  RdmBuffer  packed_resp = supported_params.first_resp_buf();
+  packed_resp.data[RDM_OFFSET_PARAM_DATA_LEN] += 1;
+  RepackChecksum(packed_resp);
+  EXPECT_FALSE(rdm_validate_msg(&packed_resp));
+
+  RdmResponseHeader resp_header;
+  const uint8_t*    resp_data;
+  uint8_t           resp_data_len;
+  EXPECT_NE(rdm_unpack_response(&packed_resp, &resp_header, &resp_data, &resp_data_len), kEtcPalErrOk);
+}
+
 TEST(Message, GetAckTimerDelay)
 {
   EXPECT_EQ(rdm_get_ack_timer_delay(nullptr), 0u);
