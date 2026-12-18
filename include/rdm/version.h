@@ -44,7 +44,7 @@
 #define RDM_VERSION_MAJOR 0 /**< The major version. */
 #define RDM_VERSION_MINOR 3 /**< The minor version. */
 #define RDM_VERSION_PATCH 0 /**< The patch version. */
-#define RDM_VERSION_BUILD 4 /**< The build number. */
+#define RDM_VERSION_BUILD 5 /**< The build number. */
 /**
  * @}
  */
@@ -53,8 +53,8 @@
  * @name RDM version strings
  * @{
  */
-#define RDM_VERSION_STRING      "0.3.0.4" /**< The 4-digit version string. */
-#define RDM_VERSION_DATESTR     "05.Jun.2026" /**< The date this version was released (dd.Mm.yyyy). */
+#define RDM_VERSION_STRING      "0.3.0.5" /**< The 4-digit version string. */
+#define RDM_VERSION_DATESTR     "18.Dec.2026" /**< The date this version was released (dd.Mm.yyyy). */
 #define RDM_VERSION_COPYRIGHT   "Copyright 2026 ETC Inc." /**< The version's copyright string. */
 #define RDM_VERSION_PRODUCTNAME "RDM" /**< The version's product name. */
 /**
